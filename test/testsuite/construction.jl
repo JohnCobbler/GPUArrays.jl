@@ -208,4 +208,20 @@
             @test Array(x) == y
         end
     end
+
+    @testset "JuliaGPU/GPUArrays.jl#543" begin
+        a = AT(rand(Float32, 1))
+        b = AT(rand(ComplexF32, 1))
+        # promotion must yield a concrete-eltype array type, matching `Array`,
+        # not a `where`-parameterised UnionAll fallback.
+        @test promote_type(typeof(a), typeof(b)) === typeof(b)
+        @test promote_type(typeof(b), typeof(a)) === typeof(b)
+        @test !isa(promote_type(typeof(a), typeof(b)), UnionAll)
+        # same eltype promotes to itself
+        @test promote_type(typeof(a), typeof(a)) === typeof(a)
+        # 2D backend type
+        a2 = AT(rand(Float32, 1, 1))
+        b2 = AT(rand(ComplexF32, 1, 1))
+        @test promote_type(typeof(a2), typeof(b2)) === typeof(b2)
+    end
 end

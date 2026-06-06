@@ -317,6 +317,17 @@ end
 
 ## other
 
+# Mirror Base's `Array` promotion rule so that promoting same-backend arrays of
+# different eltypes yields a concrete array type rather than a UnionAll. The
+# `typename` guard keeps this to a single backend; `el_same` picks whichever
+# input already carries the promoted eltype, falling back to `Bottom` otherwise
+# (Base does the same when a backing concrete type cannot be reconstructed).
+function Base.promote_rule(a::Type{<:AbstractGPUArray{T,N}},
+                           b::Type{<:AbstractGPUArray{S,N}}) where {T,S,N}
+    Base.typename(a) === Base.typename(b) || return Base.Bottom
+    return Base.el_same(promote_type(T, S), a, b)
+end
+
 Base.copy(x::AbstractGPUArray) = error("Not implemented") # COV_EXCL_LINE
 
 Base.deepcopy_internal(@nospecialize(x::AbstractGPUArray), ::IdDict) = copy(x)
